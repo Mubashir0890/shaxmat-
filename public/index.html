@@ -66,13 +66,13 @@ async function boot(){go('home');const r=await api('/api/me');if(r.s!==200)retur
 if(ME.missing.length){$('gl').innerHTML=ME.missing.map(l=>`<a class="btn g" href="${l}" target="_blank" style="text-decoration:none;text-align:center">Kanalga o'tish</a>`).join('');return go('gate')}
 $('admb').style.display=ME.admin?'block':'none';$('pf').textContent=`Reyting ${ME.rating} · ${ME.wins} g'alaba · ${ME.games} o'yin`;
 const t=await api('/api/top');$('top').innerHTML=t.d.map?t.d.map((u,i)=>`<li><b>${i+1}</b><span>${esc(u.name)}</span><em>${u.rating}</em></li>`).join('')||'<p class="sub">Hali reytingli o\'yinchi yo\'q</p>':'';
-if(!W||W.readyState>1)conn();const sp=tg.initDataUnsafe.start_param;if(sp&&!boot.j){boot.j=1;setTimeout(()=>W.send(JSON.stringify({t:'join',code:sp})),700)}}
+if(!W||W.readyState>1)conn();const sp=tg.initDataUnsafe.start_param;if(sp&&!boot.j){boot.j=1;(function j(){W&&W.readyState===1?send({t:'join',code:sp}):setTimeout(j,300)})()}}
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function conn(){W=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?i='+encodeURIComponent(tg.initData));W.onmessage=e=>on(JSON.parse(e.data));W.onclose=()=>setTimeout(conn,1500)}
 const send=o=>W&&W.readyState===1&&W.send(JSON.stringify(o));
 function startOnline(){send({t:'queue'});$('wt').textContent='Rakib qidirilmoqda...';go('wait')}
 function invite(){tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(ME.link)+'&text='+encodeURIComponent("Shaxmat o'ynaymiz!"))}
-function on(m){if(m.t==='code')$('rc').innerHTML=`Kodingiz: <b style="font:700 22px Unbounded;color:var(--amber)">${m.code}</b><br><span class="sub">Do'stingiz kelishini kuting</span><br><button class="btn g" style="margin-top:8px" onclick="tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('${ME.link}?startapp=${m.code}')+'&text='+encodeURIComponent('Shaxmat o\\'ynaymiz!'))">Do'stga yuborish</button>`;
+function on(m){if(m.t==='code')$('rc').innerHTML=`Kodingiz: <b style="font:700 22px Unbounded;color:var(--amber)">${m.code}</b><br><span class="sub">Do'stingiz kelishini kuting</span><br><button class="btn g" style="margin-top:8px" onclick="tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('${ME.link}?startapp=${m.code}')+'&text='+encodeURIComponent('Shaxmat o\\'ynaymiz! Kod: ${m.code}'))">Do'stga yuborish</button>`;
 if(m.t==='err')tg.showAlert(m.m);
 if(m.t==='start'||m.t==='resume'){$('ov').style.display='none';newGame({mode:'online',color:m.color,opp:m.opp,kind:m.kind},m.pgn);S.t={w:m.wt,b:m.bt};S.at=Date.now()}
 if(m.t==='move'&&S&&S.mode==='online'){const mv=S.chess.move({from:m.from,to:m.to,promotion:'q'});if(!mv)return;S.last=[m.from,m.to];S.t={w:m.wt,b:m.bt};S.at=Date.now();draw();hap()}
